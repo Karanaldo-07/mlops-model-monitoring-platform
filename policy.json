@@ -1,0 +1,9 @@
+{
+ "intensity_z": 1.0,
+ "prediction_tv": 0.10,
+ "accuracy_floor": 0.90,
+ "max_clean_loss": 0.02,
+ "min_gain": 0.10,
+ "min_window": 50,
+ "shift_factor": 0.42
+}

@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Release monitor</title>
+    <script src="/plotly.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f3f5f8;
+        color: #202c49;
+        font:
+          15px/1.5 "Segoe UI",
+          Arial,
+          sans-serif;
+      }
+      header {
+        color: white;
+        background: #202c49;
+      }
+      main,
+      .wrap {
+        max-width: 1280px;
+        margin: auto;
+        padding: 22px 4%;
+      }
+      .line,
+      nav,
+      .controls,
+      .kpis,
+      .charts {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .line {
+        justify-content: space-between;
+      }
+      .stamp,
+      .eyebrow {
+        font-size: 12px;
+        font-weight: 650;
+        letter-spacing: 1.6px;
+        text-transform: uppercase;
+      }
+      .stamp {
+        opacity: 0.8;
+      }
+      h1 {
+        font-size: clamp(29px, 4vw, 42px);
+        letter-spacing: -1.2px;
+        margin: 13px 0 5px;
+      }
+      h2 {
+        font-size: 18px;
+        margin: 0 0 10px;
+      }
+      nav {
+        gap: 24px;
+      }
+      a,
+      button,
+      select,
+      input,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      a {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      nav button {
+        padding: 9px 0;
+        border: none;
+        background: none;
+        color: #ccd4df;
+        border-bottom: 3px solid transparent;
+      }
+      nav .active {
+        color: white;
+        border-bottom-color: white;
+      }
+      header .wrap {
+        padding-bottom: 0;
+      }
+      a {
+        color: white;
+        font-size: 13px;
+      }
+      label {
+        display: grid;
+        gap: 5px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      input,
+      select,
+      textarea,
+      button {
+        background: white;
+        border: 1px solid #c3ccd6;
+        border-radius: 6px;
+        padding: 9px 12px;
+      }
+      textarea {
+        width: 100%;
+        min-height: 140px;
+      }
+      input[type="range"] {
+        width: 250px;
+        accent-color: #2d60c6;
+      }
+      input[type="number"] {
+        width: 150px;
+      }
+      .controls {
+        margin-bottom: 18px;
+        align-items: end;
+      }
+      .card,
+      .kpi,
+      article {
+        background: white;
+        border: 1px solid #dce2ea;
+        border-radius: 12px;
+        padding: 18px;
+        min-width: 0;
+      }
+      .kpi {
+        flex: 1 1 155px;
+        border-top: 3px solid #2d60c6;
+      }
+      .kpi b {
+        display: block;
+        font-size: 29px;
+        letter-spacing: -0.7px;
+        font-variant-numeric: tabular-nums;
+      }
+      .muted,
+      small {
+        color: #536277;
+        font-size: 13px;
+      }
+      .charts {
+        align-items: stretch;
+        margin: 16px 0;
+      }
+      .card {
+        flex: 1 1 365px;
+      }
+      .plot {
+        height: 267px;
+      }
+      article {
+        overflow: auto;
+        margin: 16px 0;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 14px;
+        white-space: nowrap;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      th,
+      td {
+        padding: 9px 12px;
+        border-bottom: 1px solid #e5eaf0;
+      }
+      th {
+        background: #f3f6fa;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      .note {
+        border-left: 4px solid #2d60c6;
+        padding: 10px 15px;
+        margin: 16px 0;
+        background: #fff;
+      }
+      button.go {
+        background: #2d60c6;
+        color: white;
+        border: none;
+      }
+      output {
+        display: block;
+        padding-top: 12px;
+        white-space: pre-wrap;
+      }
+      .error {
+        color: #992e20;
+      }
+      summary {
+        cursor: pointer;
+      }
+      footer {
+        padding: 12px 0 32px;
+      }
+      nav button {
+        border-radius: 0;
+      }
+      button:focus-visible {
+        outline: 3px solid #e2a044;
+      }
+      body {
+        background: #f5f7fc;
+      }
+      .console {
+        display: grid;
+        grid-template-columns: 240px minmax(0, 1fr);
+        min-height: 100vh;
+      }
+      .rail {
+        background: #172441;
+        color: #f6f8ff;
+        padding: 26px 18px;
+      }
+      .rail button {
+        width: 100%;
+        margin-bottom: 12px;
+        text-align: left;
+        background: #26395e;
+        border: 1px solid #4d6385;
+        font-size: 14px;
+      }
+      .rail .active {
+        color: #122343;
+        background: #adf1d5;
+      }
+      #live {
+        font-size: 14px;
+        color: #a4e7ce;
+        margin: 20px 0;
+      }
+      main {
+        width: 100%;
+        padding: 24px 3%;
+      }
+      .rail h1 {
+        font-size: 30px;
+        margin-bottom: 30px;
+      }
+      .rail p {
+        color: #bfcce4;
+        font-size: 13px;
+      }
+      .kpi {
+        border-top: none;
+      }
+      .kpi b {
+        font-size: 25px;
+      }
+      .card {
+        flex-basis: 300px;
+      }
+      .plot {
+        height: 220px;
+      }
+      .note {
+        border-color: #d8851d;
+      }
+      @media (max-width: 760px) {
+        .console {
+          display: block;
+        }
+        .rail {
+          padding: 12px 22px;
+        }
+        .rail h1 {
+          margin: 4px 0;
+        }
+        .rail button {
+          margin: 3px 0;
+        }
+        #live {
+          margin: 8px 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="console">
+      <aside class="rail">
+        <span class="eyebrow">Digits · Local MLflow</span>
+        <h1>Release monitor</h1>
+        <div id="live">Checking registry…</div>
+        <button onclick="draw(0)">01 &nbsp; Normal traffic</button
+        ><button onclick="draw(1)">02 &nbsp; Dimmed images</button
+        ><button onclick="draw(2)">03 &nbsp; After retraining</button>
+        <p>
+          Each window replays the same 300 monitoring images. Validation and
+          holdout use separate images.
+        </p>
+        <a href="/report" download="drill.json">Export drill ↓</a>
+      </aside>
+      <main>
+        <div id="view"></div>
+        <footer class="muted">
+          Simulated contrast shift · Local evaluation only. Latency measures
+          version lookup and batch scoring before logging.
+        </footer>
+      </main>
+    </div>
+    <script>
+      const $ = (id) => document.getElementById(id),
+        view = $("view"),
+        ink = "#202c49",
+        a = "#2d60c6",
+        b = "#dc732e",
+        fmt = (x) => x.toLocaleString("en-US", { maximumFractionDigits: 2 }),
+        pct = (x) => (100 * x).toFixed(1) + "%",
+        esc = (x) =>
+          String(x)
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;");
+      const cards = (rows) =>
+        '<div class="kpis">' +
+        rows
+          .map(
+            ([name, value, hint]) =>
+              '<div class="kpi"><span class="muted">' +
+              name +
+              "</span><b>" +
+              value +
+              "</b><small>" +
+              hint +
+              "</small></div>",
+          )
+          .join("") +
+        "</div>";
+      function charts(x, y) {
+        return (
+          '<div class="charts">' +
+          [x, y]
+            .map(
+              (z, i) =>
+                '<div class="card"><h2>' +
+                z +
+                '</h2><div class="plot" id="p' +
+                i +
+                '"></div></div>',
+            )
+            .join("") +
+          "</div>"
+        );
+      }
+      function table(title, cols, rows) {
+        return (
+          "<article><h2>" +
+          title +
+          "</h2><table><thead><tr>" +
+          cols.map((c) => "<th>" + esc(c) + "</th>").join("") +
+          "</tr></thead><tbody>" +
+          rows
+            .map(
+              (r) =>
+                "<tr>" +
+                r.map((v) => "<td>" + esc(v) + "</td>").join("") +
+                "</tr>",
+            )
+            .join("") +
+          "</tbody></table></article>"
+        );
+      }
+      function plot(i, data, more = {}) {
+        Plotly.react(
+          "p" + i,
+          data,
+          {
+            font: { family: "Segoe UI, Arial", color: ink },
+            margin: { l: 52, r: 22, t: 10, b: 50 },
+            colorway: [a, b, "#64748b", "#a58134"],
+            legend: { orientation: "h", y: -0.22 },
+            yaxis: { gridcolor: "#e5eaf0", rangemode: "tozero" },
+            ...more,
+          },
+          { displayModeBar: false, responsive: true },
+        );
+      }
+      function series(name, x, y, type = "bar") {
+        return { name, x, y, type, mode: "lines+markers", marker: { size: 5 } };
+      }
+
+      async function apiCall(url, data) {
+        const r = await fetch(
+          url,
+          data
+            ? {
+                method: "POST",
+                headers:
+                  data instanceof FormData
+                    ? {}
+                    : { "Content-Type": "application/json" },
+                body: data instanceof FormData ? data : JSON.stringify(data),
+              }
+            : {},
+        );
+        if (!r.ok) {
+          let e = await r.json().catch(() => ({}));
+          throw Error(
+            typeof e.detail === "string"
+              ? e.detail
+              : "Check your input fields.",
+          );
+        }
+        return r.json();
+      }
+      async function action(id, fn) {
+        const el = $(id);
+        el.innerHTML = "Working…";
+        try {
+          await fn(el);
+        } catch (e) {
+          el.innerHTML = '<span class="error">' + esc(e.message) + "</span>";
+        }
+      }
+      let d;
+      function render() {
+        draw(1);
+        async function poll() {
+          try {
+            let r = await apiCall("/monitor");
+            $("live").textContent =
+              "● Serving v" +
+              r.version +
+              " · " +
+              r.n +
+              " recent rows" +
+              (r.n ? " · " + r.p95_ms + " ms p95" : "");
+          } catch (e) {
+            $("live").textContent = "Registry unavailable · run pipeline.py";
+          }
+        }
+        poll();
+        setInterval(poll, 15000);
+      }
+      function draw(i) {
+        document
+          .querySelectorAll(".rail button")
+          .forEach((x, j) => x.classList.toggle("active", i === j));
+        const r = d.windows[i],
+          x = ["Clean", "Dimmed", "Retrained"];
+        view.innerHTML =
+          '<div class="line"><h2>Release drill &nbsp; / &nbsp; ' +
+          x[i] +
+          " · v" +
+          r.version +
+          "</h2><small>Observed window · " +
+          r.labeled +
+          " labels</small></div>" +
+          cards([
+            [
+              "Accuracy",
+              pct(r.accuracy),
+              "Floor " + pct(d.policy.accuracy_floor),
+            ],
+            [
+              "Brightness shift",
+              r.intensity_z,
+              "Reference standard deviations",
+            ],
+            ["Prediction drift", r.prediction_tv, "Total variation distance"],
+            ["p95 batch", fmt(r.p95_ms) + " ms", "30 images per call"],
+          ]) +
+          '<div class="note"><b>' +
+          (r.retrain ? "Retraining triggered" : "No retraining trigger") +
+          "</b> &nbsp; Alerts · " +
+          (r.alerts.join(", ") || "none") +
+          "</div>" +
+          charts("Accuracy by window", "Predicted class drift") +
+          table(
+            "Model comparison · 300 independent holdout images",
+            ["Version", "Validation · dim", "Holdout · clean", "Holdout · dim"],
+            Object.keys(d.holdout).map((v) => [
+              "v" + v,
+              pct(d.validation[v].shifted),
+              pct(d.holdout[v].clean),
+              pct(d.holdout[v].shifted),
+            ]),
+          ) +
+          '<div class="card"><h2>Release history</h2>Registered v' +
+          d.baseline +
+          " → detected drift → promoted v" +
+          d.candidate +
+          " → verified rollback to v" +
+          d.rollback +
+          '<p class="muted">The last step tests recovery. The baseline is less accurate on the shifted inputs.</p></div>';
+        ["accuracy", "prediction_tv"].forEach((k, j) => {
+          let t = j ? d.policy.prediction_tv : d.policy.accuracy_floor;
+          plot(
+            j,
+            [
+              {
+                x,
+                y: d.windows.map((w) => w[k]),
+                type: "bar",
+                marker: { color: x.map((_, q) => (q === i ? a : "#b3c5e6")) },
+              },
+              {
+                x,
+                y: x.map(() => t),
+                type: "scatter",
+                mode: "lines",
+                line: { dash: "dot", color: b },
+                name: "Policy",
+              },
+            ],
+            {
+              showlegend: false,
+              yaxis: {
+                rangemode: "tozero",
+                gridcolor: "#eee",
+                tickformat: j ? ".2f" : ".0%",
+              },
+            },
+          );
+        });
+      }
+      apiCall("/report")
+        .then((x) => {
+          d = x;
+          render();
+          $("view").insertAdjacentHTML(
+            "beforeend",
+            '<span id="ready" style="display:block;width:1px;height:1px"></span>',
+          );
+        })
+        .catch((e) => {
+          $("view").textContent = e.message;
+        });
+    </script>
+  </body>
+</html>
