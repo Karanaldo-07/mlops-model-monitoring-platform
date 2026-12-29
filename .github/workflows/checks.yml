@@ -27,6 +27,7 @@ jobs:
         run: |
           docker run -d --name staging -p 127.0.0.1:8000:8000 release-drill
           python smoke.py
+          docker exec staging python -m pytest -q -p no:cacheprovider
       - if: failure()
         run: docker logs staging
       - if: always()

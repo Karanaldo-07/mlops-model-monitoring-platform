@@ -4,7 +4,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 RUN useradd -m runner && chown runner /app
-COPY --chown=runner *.py *.json *.html ./
+COPY --chown=runner *.py *.json *.html pytest.ini ./
 USER runner
 EXPOSE 8000
 HEALTHCHECK --interval=8s --timeout=10s --start-period=90s CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=8)"

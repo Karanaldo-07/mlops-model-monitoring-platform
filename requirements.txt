@@ -1,5 +1,5 @@
 fastapi==0.170.1
-httpx==0.29.0
+httpx2==2.18.4
 joblib==1.6.0
 mlflow==3.19.0
 numpy==2.6.0

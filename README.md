@@ -66,7 +66,7 @@ The image runs the drill at startup. CI executes the pipeline and tests before b
 
 Brightness stayed shifted even when accuracy recovered. The pipeline leaves the input warning visible without triggering another release. A fresh run matched all non-timing results. Latency includes alias resolution and batch scoring, excluding HTTP transport, database logging and feedback.
 
-[Machine-readable run](report.json) · Local pytest — 6 passed, 1 warning in 7.53s. Browser checks covered desktop interaction and narrow screen width.
+[Machine-readable run](report.json) · Local pytest — 6 passed with warnings treated as errors. Browser checks covered desktop interaction and narrow screen width.
 
 **Limitations** — Local policy approval with one writer. The rollback deliberately restores the weaker model. The demonstration uses a known artificial perturbation with immediate simulated label delivery and no writer-level split. It cannot establish resilience to other scanners or unseen writers. Use only trusted local artifacts. No authentication or commercial hosting.
 
